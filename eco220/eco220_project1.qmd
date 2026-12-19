@@ -1,0 +1,150 @@
+---
+title: "eco220 data project 1 — R (Quarto)"
+author: "Christian Pasquali"
+date: "2026"
+format: html
+toc: true
+code-fold: true
+---
+
+# ECO220 Data Project
+
+This Quarto document reproduces the Stata analysis from `eco220 data project 1.do`.
+
+## Load packages
+
+```{r}
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+## Import data
+
+```{r}
+df <- read_excel("ECO220_DataProject_AI.xlsx", sheet = "data")
+```
+
+## Create GDP PPP per capita
+
+```{r}
+df <- df %>%
+  mutate(GDP_PPP_PER_CAPITA = GDP_PPP / (POP * 1000))
+```
+
+## Summary statistics
+
+```{r}
+summary(df)
+```
+
+## List selected variables
+
+```{r}
+print(df %>% select(Country, GDP_PPP, GDP_PPP_PER_CAPITA, Overall_AI))
+```
+
+## Correlations with Overall_AI
+
+```{r}
+cor_vars <- c("GDP_PPP_PER_CAPITA", "GNI_CAP", "GDP_PPP", "GDPG",
+              "UNEMP", "INF", "CA", "GDEBT", "HDI", "LIFE")
+
+for (v in cor_vars) {
+  cat("Overall_AI vs", v, ": r =", cor(df$Overall_AI, df[[v]], use = "complete.obs"), "\n")
+}
+```
+
+## Figure 1 — Bar chart of mean AI scores
+
+```{r}
+ai_vars <- c("Overall_AI", "Talent_AI", "Infrastructure_AI",
+             "OperatingEnvironment_AI", "Research_AI", "Development_AI",
+             "GovernmentSTrategy_AI", "Commercial_AI", "Scale_AI",
+             "Intensity_AI")
+
+means_df <- df %>%
+  select(all_of(ai_vars)) %>%
+  summarise(across(everything(), ~ mean(.x, na.rm = TRUE))) %>%
+  pivot_longer(everything(), names_to = "Variable", values_to = "Mean")
+
+ggplot(means_df, aes(x = Variable, y = Mean)) +
+  geom_col() +
+  labs(title = "Mean of Each AI Variable",
+       y = "Index score out of 100",
+       x = NULL) +
+  theme_minimal()
+```
+
+## Figure 2 — Scatter plot of Overall AI vs GDP per capita
+
+```{r}
+ggplot(df, aes(x = GDP_PPP_PER_CAPITA, y = Overall_AI)) +
+  geom_point() +
+  labs(title = "Overall AI vs GDP per Capita",
+       x = "GDP per Capita (PPP, current international $)",
+       y = "Overall AI Score (Index out of 100)") +
+  theme_minimal()
+```
+
+## Create region variable
+
+```{r}
+asia <- c("Armenia","Azerbaijan","Bahrain","Bangladesh","China","Hong Kong","India","Indonesia","Iran","Iraq","Israel","Japan","Jordan","Malaysia","Oman","Pakistan","Philippines","Qatar","Saudi Arabia","Singapore","South Korea","Sri Lanka","Thailand","Turkey","United Arab Emirates","Vietnam")
+africa <- c("Algeria","Benin","Egypt","Ethiopia","Ghana","Kenya","Mauritius","Morocco","Nigiria","Rwanda","South Africa","Tunisia")
+north_america <- c("Canada","Mexico","United States")
+south_america <- c("Argentina","Brazil","Chile","Colombia","Peru","Uruguay")
+oceania <- c("Australia","New Zealand")
+europe <- c("Austria","Belgium","Bulgaria","Croatia","Czech Republic","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Iceland","Ireland","Italy","Latvia","Lithuania","Luxembourg","Malta","Netherlands","Norway","Poland","Portugal","Romania","Russia","Serbia","Slovakia","Slovenia","Spain","Sweden","Switzerland","Ukraine","United Kingdom")
+
+df <- df %>%
+  mutate(region = case_when(
+    Country %in% asia ~ "Asia",
+    Country %in% africa ~ "Africa",
+    Country %in% north_america ~ "North America",
+    Country %in% south_america ~ "South America",
+    Country %in% oceania ~ "Oceania",
+    Country %in% europe ~ "Europe",
+    TRUE ~ NA_character_
+  ))
+```
+
+## Figure 3 — Scatter GDPG vs Talent_AI by region
+
+```{r}
+ggplot(df, aes(x = Talent_AI, y = GDPG)) +
+  geom_point() +
+  facet_wrap(~region) +
+  labs(title = "Talent AI Index vs GDPG by Region",
+       x = "Talent AI Index (Out of 100)",
+       y = "Real GDP Growth (Annual % Change)") +
+  theme_minimal()
+```
+
+## Create income levels
+
+```{r}
+df <- df %>%
+  mutate(income = case_when(
+    GNI_CAP < 10000 ~ "Low Income",
+    GNI_CAP >= 10000 & GNI_CAP < 25000 ~ "Lower Middle Income",
+    GNI_CAP >= 25000 & GNI_CAP < 50000 ~ "Upper Middle Income",
+    GNI_CAP > 50000 ~ "High Income",
+    TRUE ~ NA_character_
+  )) %>%
+  mutate(income = factor(income,
+                         levels = c("Low Income", "Lower Middle Income",
+                                    "Upper Middle Income", "High Income")))
+```
+
+## Figure 4 — Box plot of Development_AI by income level
+
+```{r}
+ggplot(df, aes(x = income, y = Development_AI)) +
+  geom_boxplot() +
+  labs(title = "Development AI by Income Level",
+       x = "Level of Development (by GNI per Capita)",
+       y = "Development AI Score") +
+  theme_minimal()
+```
