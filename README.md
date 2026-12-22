@@ -4,4 +4,4 @@ Converted the Stata code to R and Python code (since both open source and are th
 
 The R code is in Quatro files and the Python code in is Jupyter notebooks.
 
-Will convert more Stata code to R and Python when I take more econometrics classes (eco375, eco475, and eco310).
+Will convert more of my Stata code to R and Python when I take more econometrics classes (eco375, eco475, and eco310).

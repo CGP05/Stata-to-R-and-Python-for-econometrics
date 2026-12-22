@@ -1,0 +1,9 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.posit/assistant
+
+*.html
+
+eco220/eco220_project1_files/

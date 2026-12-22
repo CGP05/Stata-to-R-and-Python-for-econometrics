@@ -7,9 +7,7 @@ toc: true
 code-fold: true
 ---
 
-# ECO220 Data Project
-
-This Quarto document reproduces the Stata analysis from `eco220 data project 1.do`.
+# ECO220 Data Project Code in R
 
 ## Load packages
 
